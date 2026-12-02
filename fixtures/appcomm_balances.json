@@ -1,0 +1,11 @@
+{
+  "employee": {"id": "4711"},
+  "balances": {
+    "overtimeMinutes": 870,
+    "targetMinutes": 10140,
+    "actualMinutes": 7275,
+    "vacationRemainingDays": 12.5,
+    "vacationPlannedDays": 6.0,
+    "vacationEntitlementDays": 30.0
+  }
+}

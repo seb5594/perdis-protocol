@@ -12,6 +12,8 @@ rosters.
 | File | What it exercises |
 | --- | --- |
 | `appcomm_roster.json` | the tolerant day shapes: `HH:MM` vs ISO times, `linien` list vs `lines` string, `dienstNr` vs `dutyNumber`, a `code`-only day, an absence day |
+| `appcomm_balances.json` | the accounts answer: overtime/target/actual minutes and vacation days under a `balances` envelope |
+| `appcomm_weekend_points.json` | the weekend-points answer: total, group average, free weekends and the per-day ledger |
 
 ## WebComm — session & login
 

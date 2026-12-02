@@ -1,0 +1,11 @@
+{
+  "weekendPoints": {
+    "points": 38.5,
+    "groupAverage": 42.0,
+    "freeWeekends": 7,
+    "entries": [
+      {"date": "2026-11-07", "category": "Samstag", "points": 1.0},
+      {"date": "2026-11-08", "category": "Sonntag", "points": 1.5}
+    ]
+  }
+}
