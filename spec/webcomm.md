@@ -60,9 +60,71 @@ post them back together with every hidden field the page carried. The post targe
 - A locked account tends to say so in that same element (`gesperrt`, `locked`, `geblokkeerd`,
   `blocked`).
 
-The portal often greets the driver by name in the header — worth capturing as the employee name.
+## 4. Reading the employee name
 
-## 4. Finding the pages
+The signed-in pages (menu and most others) carry the driver's name in a header element — worth
+capturing because it is the natural title for an account on the client side (e.g. `"12345 –
+Mustermann"`). See [`../fixtures/webcomm_menu.html`](../fixtures/webcomm_menu.html), which has
+the canonical shape:
+
+```html
+<header><span id="ctl00_lblUserName">Max Mustermann (4711)</span></header>
+```
+
+### Where to find it
+
+The element carries an `id` that a client matches **case-insensitively** against a small set of
+substrings. Operators ship different ASP.NET WebForms skins, so an exact id is fragile; this set
+has carried across every portal seen so far:
+
+| Substring in `id=…` | Notes |
+| --- | --- |
+| `lblUserName` | the overwhelming default (`id="ctl00_lblUserName"`) |
+| `lblName`, `lblMitarbeiter`, `lblBenutzer` | older or renamed skins |
+| `mitarbeitername`, `username`, `employee` | occasional bare ids outside the `ctl00_` tree |
+
+A concise matcher is `(lbl(user|name|mitarbeiter|benutzer)|mitarbeitername|username|employee)`,
+case-insensitive. Restrict it to display elements — skip `<input>` and `<label>` — so the match
+never lands on the login form or its field label.
+
+Container tags vary: most often `<span>`, sometimes `<div>` or `<td>`. The useful content is the
+element's text (trimmed), not its attributes.
+
+### Parsing the name
+
+The text comes in a few shapes. All three have been seen in the wild:
+
+| Example | Meaning |
+| --- | --- |
+| `Max Mustermann` | first name, then surname |
+| `Mustermann, Max` | surname first, comma, given name |
+| `Mustermann, Max (4711)` | as above, with the personnel number in brackets |
+| `12345 Mustermann, Max` | personnel number as a leading token, then the name |
+
+Pulling out the **surname** is enough for a client that already knows the personnel number (the
+sign-in input). A tolerant rule:
+
+1. Drop a leading run of digits (and the separator after it), if any — that is the personnel
+   number repeated by the portal.
+2. Drop a trailing parenthesised group `(…)` — also the personnel number.
+3. If the remainder contains a comma, the surname is the text before it.
+4. Otherwise the surname is the last word.
+
+Keep the raw text too, so a client that prefers "first name last name" or wants to display the
+full greeting can do so without re-fetching.
+
+### When the name is missing
+
+Not every skin renders the header on every page. A client should:
+
+- read the name once from the first signed-in page it sees (usually the menu),
+- cache it on the account entry and reuse it for the title,
+- fall back to the personnel number alone when no element matches.
+
+The absence of the name is **not** an error — the roster, accounts and other pages work the same
+without it.
+
+## 5. Finding the pages
 
 After login, `default.aspx` is the menu. Its entries differ per operator and language, so a
 client finds each page in two passes:
@@ -87,7 +149,7 @@ client finds each page in two passes:
 Only `roster` is required. Everything else is optional — a portal that does not serve a kind
 simply yields no data for it, which must not fail the refresh.
 
-## 5. Reading the roster (`roster.aspx` / `Dienstplan.aspx`)
+## 6. Reading the roster (`roster.aspx` / `Dienstplan.aspx`)
 
 See [`webcomm_roster_november.html`](../fixtures/webcomm_roster_november.html). The page shows one
 period (a month, sometimes a week) as a table. Columns, in the order seen:
@@ -117,7 +179,7 @@ query string: `roster.aspx?2026-11-01`. A client reads the current period plus a
 periods (the integration caps at four) to look ahead, and may step back a little for recent
 history.
 
-## 6. Per-shift detail (`shift.aspx?YYYY-MM-DD`)
+## 7. Per-shift detail (`shift.aspx?YYYY-MM-DD`)
 
 Optional, and only worth fetching for days the driver actually works. See
 [`webcomm_shift_detail.html`](../fixtures/webcomm_shift_detail.html). The detail table
@@ -136,7 +198,7 @@ Optional, and only worth fetching for days the driver actually works. See
   Stop probing after a couple of such misses so a refresh does not fetch a detail page for every
   working day every time.
 
-## 7. Day codes
+## 8. Day codes
 
 The `Dienst` column of a non-working day is a short code. A client maps it to a duty type; the
 `Bemerkung` and any absence column help disambiguate. Common mappings:
@@ -152,7 +214,7 @@ The `Dienst` column of a non-working day is a short code. A client maps it to a 
 
 Treat an unknown code as `unknown` rather than guessing a number.
 
-## 8. Accounts (`balances.aspx`)
+## 9. Accounts (`balances.aspx`)
 
 See [`webcomm_balances_accounts.html`](../fixtures/webcomm_balances_accounts.html). A table
 (`lstSalden`) of account rows: `Konto · Von · Bis · Wert`. Values come in two shapes and both
@@ -170,7 +232,7 @@ The daily-values page (`dailybal.aspx`), vacation page (`holidays.aspx`) and wee
 `DailyValues`, vacation and `WeekendPoints` parts of the model. The weekend-points page also
 reports a group average and the number of free weekends.
 
-## 9. Duty swap (`dutyswap.aspx`)
+## 10. Duty swap (`dutyswap.aspx`)
 
 See [`webcomm_dutyswap.html`](../fixtures/webcomm_dutyswap.html). A table of swap offers and
 requests; each row carries an id the portal uses to accept/reject/withdraw it, the shift's date and
@@ -178,7 +240,7 @@ time, a partner, a status (`offen`, `angeboten`, `angenommen`) and a type. The p
 window of dates the portal currently accepts swap requests for. Read-only clients can surface these;
 acting on them is a write the portal guards with its own postbacks.
 
-## 10. Robustness checklist
+## 11. Robustness checklist
 
 - Follow the cookie-check redirects; keep the `WebComm-SID` cookie.
 - Echo back **every** hidden field (`__VIEWSTATE`, `__EVENTVALIDATION`, generators) on each post.
@@ -187,3 +249,4 @@ acting on them is a write the portal guards with its own postbacks.
 - German decimals use a comma.
 - Treat every page except the roster as optional.
 - A value the portal did not report stays absent, never a made-up zero.
+- Read the employee name once, from any signed-in page, and fall back to the personnel number when no header element matches.
