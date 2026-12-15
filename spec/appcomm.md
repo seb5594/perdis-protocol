@@ -95,7 +95,7 @@ Notes:
   with hours ≥ 24 rolling over) **or** as a full ISO-8601 instant that already states the offset.
 - `lines` may be an array or a single comma-separated string — accept both.
 - A day with only a `code` is a non-working day; map the code to a duty type exactly as on the
-  WebComm side (see [webcomm.md](webcomm.md#7-day-codes)).
+  WebComm side (see [webcomm.md](webcomm.md#8-day-codes)).
 - The app service already returns full shift times, so it needs no separate detail fetch.
 
 ## 4. Accounts and weekend points

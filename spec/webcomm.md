@@ -162,7 +162,7 @@ Per row:
   one duty with multiple segments.
 - **Dienst** is the duty number for a working day, or a short **code** for a non-working day
   (`R` = Ruhetag/day off, `U` = Urlaub/vacation, and operator-specific codes — see
-  [day codes](#7-day-codes)).
+  [day codes](#8-day-codes)).
 - **Beginn / Ende** `HH:MM`. Operating days cross midnight: an end past `24:00` (e.g. `26:05`)
   means `02:05` on the **next** calendar day. Resolve both into real timestamps.
 - **Ort / Endort** reporting point and sign-off point.
